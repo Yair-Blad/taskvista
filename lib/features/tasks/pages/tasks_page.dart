@@ -44,18 +44,13 @@ class _TasksPageState extends State<TasksPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Mis tareas',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
           Text(
             'Organiza tus actividades del día.',
             style: TextStyle(color: Colors.grey.shade600),
           ),
           const SizedBox(height: 24),
 
-          // Campo para agregar tareas
+          // aqui agregamos las tareas
           Row(
             children: [
               Expanded(
@@ -94,73 +89,90 @@ class _TasksPageState extends State<TasksPage> {
           ),
           const SizedBox(height: 24),
 
-          // Lista de tareas
+          // listamos las tareas agregadas, se agregan las animaciones
           Expanded(
             child: BlocBuilder<TaskCubit, List<Task>>(
               builder: (context, tasks) {
-                if (tasks.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.checklist_rounded,
-                          size: 64,
-                          color: Colors.grey.shade400,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Todavía no tienes tareas.',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Agrega tu primera actividad.',
-                          style: TextStyle(color: Colors.grey.shade600),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
                 final completedTasks = tasks
                     .where((task) => task.isCompleted)
                     .length;
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$completedTasks de ${tasks.length} tareas completadas',
-                      style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontWeight: FontWeight.w500,
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  transitionBuilder: (child, animation) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.04),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    LinearProgressIndicator(
-                      value: completedTasks / tasks.length,
-                      minHeight: 7,
-                      borderRadius: BorderRadius.circular(10),
-                      backgroundColor: Colors.grey.shade200,
-                      color: primaryColor,
-                    ),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: ListView.separated(
-                        itemCount: tasks.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 8),
-                        itemBuilder: (context, index) {
-                          final task = tasks[index];
-
-                          return _buildTaskCard(task);
-                        },
-                      ),
-                    ),
-                  ],
+                    );
+                  },
+                  child: tasks.isEmpty
+                      ? Center(
+                          key: const ValueKey('empty-tasks'),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.checklist_rounded,
+                                size: 64,
+                                color: Colors.grey.shade400,
+                              ),
+                              const SizedBox(height: 12),
+                              const Text(
+                                'Todavía no tienes tareas.',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Agrega tu primer tarea.',
+                                style: TextStyle(color: Colors.grey.shade600),
+                              ),
+                            ],
+                          ),
+                        )
+                      : Column(
+                          key: const ValueKey('tasks-list'),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$completedTasks de ${tasks.length} tareas completadas',
+                              style: TextStyle(
+                                color: Colors.grey.shade600,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            LinearProgressIndicator(
+                              value: completedTasks / tasks.length,
+                              minHeight: 7,
+                              borderRadius: BorderRadius.circular(10),
+                              backgroundColor: Colors.grey.shade200,
+                              color: primaryColor,
+                            ),
+                            const SizedBox(height: 16),
+                            Expanded(
+                              child: ListView.separated(
+                                itemCount: tasks.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 8),
+                                itemBuilder: (context, index) {
+                                  final task = tasks[index];
+                                  return _buildTaskCard(task);
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
                 );
               },
             ),
@@ -170,32 +182,65 @@ class _TasksPageState extends State<TasksPage> {
     );
   }
 
+  // mostramos las tareas con animaciones y el boton de eliminar
   Widget _buildTaskCard(Task task) {
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      child: ListTile(
-        leading: Checkbox(
-          value: task.isCompleted,
-          onChanged: (_) {
-            context.read<TaskCubit>().toggleTask(task);
-          },
-        ),
-        title: Text(
-          task.title,
-          style: TextStyle(
-            decoration: task.isCompleted
-                ? TextDecoration.lineThrough
-                : TextDecoration.none,
-            color: task.isCompleted ? Colors.grey : null,
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(task.id),
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 15 * (1 - value)),
+            child: child,
           ),
-        ),
-        trailing: IconButton(
-          icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-          onPressed: () {
-            context.read<TaskCubit>().deleteTask(task.id!);
-          },
+        );
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOut,
+        child: Card(
+          elevation: 0,
+          color: task.isCompleted
+              ? primaryColor.withValues(alpha: 0.06)
+              : Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: ListTile(
+            leading: Checkbox(
+              value: task.isCompleted,
+              onChanged: (_) {
+                context.read<TaskCubit>().toggleTask(task);
+              },
+            ),
+            title: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              transitionBuilder: (child, animation) {
+                return FadeTransition(opacity: animation, child: child);
+              },
+              child: Text(
+                task.title,
+                key: ValueKey(task.isCompleted),
+                style: TextStyle(
+                  decoration: task.isCompleted
+                      ? TextDecoration.lineThrough
+                      : TextDecoration.none,
+                  color: task.isCompleted ? Colors.grey : null,
+                ),
+              ),
+            ),
+            trailing: IconButton(
+              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+              onPressed: () {
+                context.read<TaskCubit>().deleteTask(task.id!);
+              },
+            ),
+          ),
         ),
       ),
     );

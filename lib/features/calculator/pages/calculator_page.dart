@@ -66,11 +66,6 @@ class _CalculatorPageState extends State<CalculatorPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Calculadora de propinas',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
           Text(
             'Calcula cuánto dejar de propina en tu cuenta.',
             style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
@@ -110,7 +105,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
 
           // elejimos el porcentaje de la propina
           const Text(
-            'Selecciona la propina',
+            'Selecciona el porcentaje',
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 14),
@@ -164,51 +159,67 @@ class _CalculatorPageState extends State<CalculatorPage> {
           ),
 
           // mostramos el calculo y el total a pagar
-          if (_tipAmount != null && _totalAmount != null) ...[
-            const SizedBox(height: 28),
-            Card(
-              elevation: 0,
-              color: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Resultado',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            switchInCurve: Curves.easeOutBack,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(scale: animation, child: child),
+              );
+            },
+            child: _tipAmount != null && _totalAmount != null
+                ? Column(
+                    key: ValueKey('$_selectedTip-$_tipAmount-$_totalAmount'),
+                    children: [
+                      const SizedBox(height: 28),
+                      Card(
+                        elevation: 0,
+                        color: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Resultado',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              _resultRow(
+                                'Propina ($_selectedTip%)',
+                                _formatMoney(_tipAmount!),
+                              ),
+                              const Divider(height: 28),
+                              _resultRow(
+                                'Total a pagar',
+                                _formatMoney(_totalAmount!),
+                                isTotal: true,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    _resultRow(
-                      'Propina ($_selectedTip%)',
-                      _formatMoney(_tipAmount!),
-                    ),
-                    const Divider(height: 28),
-                    _resultRow(
-                      'Total a pagar',
-                      _formatMoney(_totalAmount!),
-                      isTotal: true,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: TextButton.icon(
-                onPressed: _reset,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Nueva cuenta'),
-              ),
-            ),
-          ],
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton.icon(
+                          onPressed: _reset,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Nueva cuenta'),
+                        ),
+                      ),
+                    ],
+                  )
+                : const SizedBox.shrink(key: ValueKey('empty-result')),
+          ),
         ],
       ),
     );

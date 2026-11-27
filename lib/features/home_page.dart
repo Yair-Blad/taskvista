@@ -29,12 +29,14 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _titles[_selectedIndex],
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
+      appBar: _selectedIndex == 2
+          ? null
+          : AppBar(
+              title: Text(
+                _titles[_selectedIndex],
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
       body: IndexedStack(index: _selectedIndex, children: _pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

@@ -23,6 +23,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Calculadora de propinas'), findsOneWidget);
+    expect(find.text('Calculadora'), findsNWidgets(2));
+    expect(find.text('Importe de la cuenta'), findsOneWidget);
   });
 }

@@ -41,76 +41,102 @@ class _UnsplashViewState extends State<_UnsplashView> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Explorar fotografías',
-              style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+      child: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            title: const Text(
+              'Explorar imágenes',
+              style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 8),
-            const Text('Encuentra inspiración en miles de fotografías.'),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _searchController,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _search(),
-              decoration: InputDecoration(
-                hintText: 'Buscar fotografías...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  onPressed: _search,
-                  icon: const Icon(Icons.arrow_forward),
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+            floating: true,
+            snap: true,
+            automaticallyImplyLeading: false,
+          ),
+
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Encuentra inspiración en miles de fotografías.'),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _search(),
+                    decoration: InputDecoration(
+                      hintText: 'Buscar fotografías...',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: IconButton(
+                        onPressed: _search,
+                        icon: const Icon(Icons.arrow_forward),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 20),
-            Expanded(
-              child: BlocBuilder<UnsplashCubit, UnsplashState>(
-                builder: (context, state) {
-                  switch (state.status) {
-                    case UnsplashStatus.initial:
-                      return const Center(
-                        child: Text('Escribe algo para comenzar a explorar.'),
-                      );
+          ),
 
-                    case UnsplashStatus.loading:
-                      return const Center(child: CircularProgressIndicator());
+          BlocBuilder<UnsplashCubit, UnsplashState>(
+            builder: (context, state) {
+              switch (state.status) {
+                case UnsplashStatus.initial:
+                  return const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Text('Escribe algo para comenzar a explorar.'),
+                    ),
+                  );
 
-                    case UnsplashStatus.empty:
-                      return const Center(
-                        child: Text('No encontramos fotografías.'),
-                      );
+                case UnsplashStatus.loading:
+                  return const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
+                  );
 
-                    case UnsplashStatus.failure:
-                      return Center(child: Text(state.errorMessage));
+                case UnsplashStatus.empty:
+                  return const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: Text('No encontramos fotografías.')),
+                  );
 
-                    case UnsplashStatus.success:
-                      return GridView.builder(
-                        itemCount: state.photos.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 12,
-                              childAspectRatio: 0.8,
-                            ),
-                        itemBuilder: (context, index) {
-                          final photo = state.photos[index];
-                          return _PhotoCard(photo: photo);
-                        },
-                      );
-                  }
-                },
-              ),
-            ),
-          ],
-        ),
+                case UnsplashStatus.failure:
+                  return SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Text(state.errorMessage),
+                      ),
+                    ),
+                  );
+
+                case UnsplashStatus.success:
+                  return SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    sliver: SliverGrid(
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final photo = state.photos[index];
+                        return _PhotoCard(photo: photo);
+                      }, childCount: state.photos.length),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: 0.72,
+                          ),
+                    ),
+                  );
+              }
+            },
+          ),
+        ],
       ),
     );
   }
@@ -130,15 +156,35 @@ class _PhotoCard extends StatelessWidget {
           MaterialPageRoute(builder: (_) => PhotoDetailPage(photo: photo)),
         );
       },
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: CachedNetworkImage(
-          imageUrl: photo.smallUrl,
-          fit: BoxFit.cover,
-          placeholder: (_, _) =>
-              const Center(child: CircularProgressIndicator()),
-          errorWidget: (_, _, _) => const Icon(Icons.broken_image),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: double.infinity,
+                child: CachedNetworkImage(
+                  imageUrl: photo.smallUrl,
+                  fit: BoxFit.cover,
+                  placeholder: (_, _) =>
+                      const Center(child: CircularProgressIndicator()),
+                  errorWidget: (_, _, _) =>
+                      const Center(child: Icon(Icons.broken_image)),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8, left: 2, right: 2),
+            child: Text(
+              photo.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
     );
   }
