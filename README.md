@@ -28,16 +28,23 @@ La app reúne herramientas de productividad en una sola interfaz: una calculador
 - Se muestra el título, autor y fuente de las imagenes.
 - Integración con la API de Unsplash.
 
+### 4. Personalización de la interfaz
+- Colores y estilos únicos para mantener una apariencia coherente.
+- Animaciónes de los resultados de la calculadora.
+- Transiciones con animación al añadir y completar tareas.
+- Icono propio para la app. 
+
 ## Tecnologías utilizadas
 
-- **Flutter:** desarrollo de la aplicación móvil.
+- **Flutter:** Desarrollo de la app móvil.
 - **Dart:** lenguaje de programación.
-- **Material UI:** componentes y diseño de interfaz.
-- **flutter_bloc:** administración del estado.
+- **Material UI:** componentes i interfaz de usuario.
+- **flutter_bloc:** gestión del estado.
 - **SQLite (sqflite):** persistencia local de tareas.
 - **Dio:** consumo de servicios HTTP.
 - **cached_network_image:** carga y almacenamiento en caché de imágenes.
 - **Unsplash API:** búsqueda de fotografías.
+- **flutter_launcher_icons:** generación de los iconos de la aplicación.
 
 ## Estructura del proyecto
 
