@@ -116,7 +116,7 @@ Ejecutar la aplicación indicando el Access Key:
 flutter run --dart-define=UNSPLASH_ACCESS_KEY=TU_ACCESS_KEY
 ```
 
-Importante: utilizar únicamente el Access Key para las consultas públicas. No utilizar ni publicar el Secret Key. No subir credenciales al repositorio.
+Importante: utilizar únicamente el Access Key para las consultas públicas. No utilizar ni publicar el Secret Key. No subir credenciales al repositorio en caso de crear un fork.
 
 ## Ejecutar la aplicación
 
@@ -124,6 +124,25 @@ Si no se configura el Access Key, las funciones que dependen de Unsplash no podr
 
 ```bash
 flutter run
+```
+
+## Pruebas automatizadas
+
+El proyecto cuenta con 24 pruebas automatizadas que verifican el funcionamiento de sus principales módulos.
+
+| Archivo | Pruebas |
+|---|---:|
+| calculator_page_test.dart | 7 |
+| task_cubit_test.dart | 7 |
+| unsplash_cubit_test.dart | 6 |
+| unsplash_photo_test.dart | 3 |
+| widget_test.dart | 1 |
+| **Total** | **24** |
+
+Para ejecutar las pruebas:
+
+```bash
+flutter test
 ```
 
 ## Validación del proyecto
@@ -134,7 +153,7 @@ Para el analizador estático:
 flutter analyze
 ```
 
-Ejecutar las pruebas:
+Para comprobar el funcionamiento de las pruebas automatizadas:
 
 ```bash
 flutter test
