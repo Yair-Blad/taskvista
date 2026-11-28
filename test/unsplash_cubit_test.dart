@@ -34,15 +34,21 @@ UnsplashPhoto createPhoto() {
 
 void main() {
   late FakeUnsplashService service;
+
   late UnsplashCubit cubit;
+  final cubits = <UnsplashCubit>[];
 
   setUp(() {
-    service = FakeUnsplashService((query) async => []);
+    final service = FakeUnsplashService((query) async => []);
     cubit = UnsplashCubit(service: service);
+    cubits.add(cubit);
   });
 
   tearDown(() async {
-    await cubit.close();
+    for (final instance in cubits) {
+      await instance.close();
+    }
+    cubits.clear();
   });
 
   group('UnsplashCubit', () {
