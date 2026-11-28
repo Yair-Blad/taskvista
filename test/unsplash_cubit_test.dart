@@ -34,14 +34,19 @@ UnsplashPhoto createPhoto() {
 
 void main() {
   late FakeUnsplashService service;
-
   late UnsplashCubit cubit;
+
   final cubits = <UnsplashCubit>[];
 
+  UnsplashCubit createCubit(FakeUnsplashService service) {
+    final instance = UnsplashCubit(service: service);
+    cubits.add(instance);
+    return instance;
+  }
+
   setUp(() {
-    final service = FakeUnsplashService((query) async => []);
-    cubit = UnsplashCubit(service: service);
-    cubits.add(cubit);
+    service = FakeUnsplashService((query) async => []);
+    cubit = createCubit(service);
   });
 
   tearDown(() async {
@@ -68,7 +73,7 @@ void main() {
       final completer = Completer<List<UnsplashPhoto>>();
 
       service = FakeUnsplashService((query) => completer.future);
-      cubit = UnsplashCubit(service: service);
+      cubit = createCubit(service);
 
       final search = cubit.searchPhotos('montañas');
 
@@ -82,7 +87,7 @@ void main() {
 
     test('emite éxito cuando encuentra fotografías', () async {
       service = FakeUnsplashService((query) async => [createPhoto()]);
-      cubit = UnsplashCubit(service: service);
+      cubit = createCubit(service);
 
       await cubit.searchPhotos('montañas');
 
@@ -102,7 +107,7 @@ void main() {
       service = FakeUnsplashService(
         (query) async => throw Exception('Error de conexión'),
       );
-      cubit = UnsplashCubit(service: service);
+      cubit = createCubit(service);
 
       await cubit.searchPhotos('montañas');
 
